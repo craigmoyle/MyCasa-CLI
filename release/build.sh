@@ -28,7 +28,7 @@ go test ./...
 OUT="dist"
 STAGE="${OUT}/stage"
 ASSET="linux-amd64-casaos-cli-${VERSION}.tar.gz"
-rm -rf "${OUT}"
+[ ! -d "${OUT}" ] || rm -rf "${OUT}" # (guarded: avoids a docker-on-macOS stale dir entry error)
 mkdir -p "${STAGE}"
 cp -R build "${STAGE}/build"
 
