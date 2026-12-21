@@ -1,0 +1,40 @@
+name: release-craig
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and release (e.g. v0.4.19)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository_owner == 'craigmoyle'
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Check tag matches release/VERSION
+        run: test "$(tr -d '[:space:]' < release/VERSION)" = "$TAG"
+      - name: Build
+        run: release/build.sh
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Security rebuild of CasaOS-CLI" --verify-tag
+          gh release upload "$TAG" dist/*.tar.gz dist/*.tar.gz.sha256 --clobber
