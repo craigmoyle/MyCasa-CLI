@@ -1,16 +1,23 @@
-# CasaOS-CLI
+# MyCasa-CLI
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/IceWhaleTech/CasaOS-CLI.svg)](https://pkg.go.dev/github.com/IceWhaleTech/CasaOS-CLI) [![Go Report Card](https://goreportcard.com/badge/github.com/IceWhaleTech/CasaOS-CLI)](https://goreportcard.com/report/github.com/IceWhaleTech/CasaOS-CLI) [![goreleaser](https://github.com/IceWhaleTech/CasaOS-CLI/actions/workflows/release.yml/badge.svg)](https://github.com/IceWhaleTech/CasaOS-CLI/actions/workflows/release.yml) [![codecov](https://codecov.io/github/IceWhaleTech/CasaOS-CLI/branch/main/graph/badge.svg?token=XHM6PM8C0K)](https://codecov.io/github/IceWhaleTech/CasaOS-CLI)
+This is the MyCasa fork of IceWhale's [CasaOS-CLI](https://github.com/IceWhaleTech/CasaOS-CLI). [MyCasa](https://github.com/craigmoyle/MyCasa) is a maintained fork of CasaOS, which is end-of-life upstream. It is not affiliated with or endorsed by IceWhale.
 
-A command-line tool to interact with CasaOS for testing and diagnosing purpose
+`casaos-cli` is a command-line tool to interact with the CasaOS API, for testing and diagnosing.
+
+## Version
+
+v0.4.19, based on upstream tag `v0.4.4-3-alpha1`. Release: [v0.4.19](https://github.com/craigmoyle/MyCasa-CLI/releases/tag/v0.4.19); asset `linux-amd64-casaos-cli-v0.4.19.tar.gz` (with a `.sha256` file next to it). There was no v0.4.18.
+
+## What MyCasa changed
+
+- Dependencies raised, Go 1.26 (needed by `golang.org/x/net` v0.65.0). No advisory counts are recorded for this component.
+- The generated API clients come from OpenAPI specs pinned in `specs/` at the service tags MyCasa targets, not from upstream `main`. The compose and docker types were dropped from the AppManagement spec, which removes docker, moby, distribution and compose from the binary. See [release/README.md](release/README.md).
+- Reproducible build, release workflow, Dependabot, actions on Node 24.
 
 ## Usage
 
 ```text
-A command line interface for CasaOS
-
-Usage:
-  casaos-cli [command]
+casaos-cli [command]
 
 Services
   app-management All compose app management and store related commands
@@ -25,66 +32,37 @@ Additional Commands:
 Flags:
   -h, --help              help for casaos-cli
   -u, --root-url string   root url of CasaOS API (default "localhost:80")
-
-Additional help topics:
-  casaos-cli gateway        All gateway related commands
-  casaos-cli user           All user related commands
-
-Use "casaos-cli [command] --help" for more information about a command.
 ```
 
-## Contributing
+Also: `casaos-cli gateway` and `casaos-cli user`. Use `casaos-cli [command] --help`.
 
-Use <https://github.com/spf13/cobra-cli> to add any new command.
+## Build
 
-Follow example steps below to add commands like `casaos-cli message-bus list event-types`
+`release/build.sh` builds `dist/linux-amd64-casaos-cli-<version>.tar.gz` and its `.sha256`. `go generate` needs network access (it runs oapi-codegen through the Go module proxy). In Docker:
 
-1. create command scaffold with `cobra-cli add`:
+```bash
+docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src \
+  -e COMMIT=$(git rev-parse --short HEAD) -e SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
+  golang:1 release/build.sh
+```
 
-    ```shell
-    go run github.com/spf13/cobra-cli@latest add messageBus --config .cobra.yaml
-    go run github.com/spf13/cobra-cli@latest add messageBusList -p messageBusCmd --config .cobra.yaml
-    go run github.com/spf13/cobra-cli@latest add messageBusListEventTypes -p messageBusListCmd --config .cobra.yaml
-    ```
+## Release
 
-    > It is important to include `--config .cobra.yaml` to attribute the scaffold code with correct license header.
+Push a tag `v*` that matches `release/VERSION`. The workflow `.github/workflows/release-craig.yml` builds the tarball and uploads it, with its `.sha256`, to the GitHub release for that tag. Upstream's workflows are disabled (`*.disabled`).
 
-2. update each `messageBus*.go` file with correct command format:
+## Install and update
 
-    ```go
-    // messageBus.go
-    Use:   "messageBus",
-    // messageBusList.go
-    Use:   "messageBusList",
-    // messageBusListEventTypes.go
-    Use:   "messageBusListEventTypes",
-    ```
+This component is installed as part of the MyCasa release set, not on its own. On an existing CasaOS install:
 
-    becomes
+```bash
+curl -fsSLo update.sh https://raw.githubusercontent.com/craigmoyle/MyCasa/main/update.sh
+sudo bash update.sh --check
+sudo bash update.sh
+```
 
-    ```go
-    // messageBus.go
-    Use:   "message-bus",
-    // messageBusList.go
-    Use:   "list",
-    // messageBusListEventTypes.go
-    Use:   "event-types",
-    ```
+See the [MyCasa README](https://github.com/craigmoyle/MyCasa#readme) for scope, what is tested, rollback, and the other components.
+Binaries, services, config paths (`/etc/casaos`, `/var/lib/casaos`), Go module paths and release asset names keep the CasaOS names on purpose, so existing installs and updates keep working.
 
-3. update short and long description for each command, and implement the logics
+## Credits and licence
 
-4. to verify the commands are created correctly, run
-
-    ```shell
-    $ go run main.go message-bus list event-types --help
-    list event types
-
-    Usage:
-    CasaOS-CLI message-bus list event-types [flags]
-
-    Flags:
-    -h, --help   help for event-types
-    ```
-
-> Run `go run github.com/spf13/cobra-cli@latest --help` to see additional help message.
-
+CasaOS was created by IceWhale Technology and its contributors. MyCasa keeps upstream's history and licence: Apache License 2.0, in [LICENSE](LICENSE). Not endorsed by IceWhale. Upstream: <https://github.com/IceWhaleTech/CasaOS-CLI>.
