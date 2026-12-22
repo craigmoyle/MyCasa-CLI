@@ -1,5 +1,7 @@
 # MyCasa-CLI
 
+[![CI](https://github.com/craigmoyle/MyCasa-CLI/actions/workflows/ci.yml/badge.svg)](https://github.com/craigmoyle/MyCasa-CLI/actions/workflows/ci.yml)
+
 This is the MyCasa fork of IceWhale's [CasaOS-CLI](https://github.com/IceWhaleTech/CasaOS-CLI). [MyCasa](https://github.com/craigmoyle/MyCasa) is a maintained fork of CasaOS, which is end-of-life upstream. It is not affiliated with or endorsed by IceWhale.
 
 `casaos-cli` is a command-line tool to interact with the CasaOS API, for testing and diagnosing.
