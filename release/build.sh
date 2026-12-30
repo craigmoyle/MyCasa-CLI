@@ -32,7 +32,7 @@ ASSET="linux-amd64-casaos-cli-${VERSION}.tar.gz"
 mkdir -p "${STAGE}"
 cp -R build "${STAGE}/build"
 
-# same flags as .goreleaser.yaml (amd64 only, no upx)
+# same flags as upstream's goreleaser config (amd64 only, no upx)
 GOOS=linux GOARCH=amd64 go build -trimpath \
   -tags 'musl netgo osusergo' \
   -ldflags "-s -w -extldflags '-static' -X main.version=${VERSION#v} -X main.commit=${COMMIT} -X main.date=${DATE}" \
