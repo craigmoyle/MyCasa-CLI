@@ -8,7 +8,7 @@ This is the MyCasa fork of IceWhale's [CasaOS-CLI](https://github.com/IceWhaleTe
 
 ## Version
 
-v0.4.19, based on upstream tag `v0.4.4-3-alpha1`. Release: [v0.4.19](https://github.com/craigmoyle/MyCasa-CLI/releases/tag/v0.4.19); asset `linux-amd64-casaos-cli-v0.4.19.tar.gz` (with a `.sha256` file next to it). There was no v0.4.18.
+v0.4.20, based on upstream tag `v0.4.4-3-alpha1`. Release: [v0.4.20](https://github.com/craigmoyle/MyCasa-CLI/releases/tag/v0.4.20); asset `linux-amd64-casaos-cli-v0.4.20.tar.gz` (with a `.sha256` file next to it). There was no v0.4.18.
 
 ## What MyCasa changed
 
