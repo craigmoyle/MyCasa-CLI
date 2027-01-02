@@ -17,15 +17,18 @@ package cmd
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
 	"github.com/IceWhaleTech/CasaOS-CLI/codegen/app_management"
-	"github.com/mitchellh/mapstructure"
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 )
@@ -86,112 +89,110 @@ var appManagementListAppsCmd = &cobra.Command{
 			return fmt.Errorf("%s - %s", response.Status, message)
 		}
 
-		data := json.Get(buf, "data")
+		return writeAppList(cmd.OutOrStdout(), buf)
+	},
+}
 
-		w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 3, ' ', 0)
-		defer w.Flush()
+// appListEntry holds the fields of `GET /compose` entries that the list shows.
+type appListEntry struct {
+	Status  string `json:"status"`
+	Compose struct {
+		Services map[string]struct {
+			Image string `json:"image"`
+		} `json:"services"`
+	} `json:"compose"`
+	StoreInfo *struct {
+		Scheme      string            `json:"scheme"`
+		Hostname    string            `json:"hostname"`
+		PortMap     string            `json:"port_map"`
+		Index       string            `json:"index"`
+		Description map[string]string `json:"description"`
+	} `json:"store_info"`
+}
 
-		fmt.Fprintln(w, "APPID\tSTATUS\tWEB UI\tIMAGES\tDESCRIPTION")
-		fmt.Fprintln(w, "-----\t------\t------\t------\t-----------")
+func writeAppList(out io.Writer, buf []byte) error {
+	var body struct {
+		Data map[string]appListEntry `json:"data"`
+	}
+	if err := json.Unmarshal(buf, &body); err != nil {
+		return err
+	}
 
-		for _, id := range data.Keys() {
-			app := data.Get(id)
+	w := tabwriter.NewWriter(out, 0, 0, 3, ' ', 0)
+	defer w.Flush()
 
-			status := app.Get("status").ToString()
+	fmt.Fprintln(w, "APPID\tSTATUS\tWEB UI\tIMAGES\tDESCRIPTION")
+	fmt.Fprintln(w, "-----\t------\t------\t------\t-----------")
 
-			images := []string{}
-			compose := app.Get("compose")
-			if compose.LastError() == nil {
-				services := compose.Get("services")
-				if services.LastError() == nil {
-					for _, id := range services.Keys() {
-						service := services.Get(id)
-						if service.LastError() == nil {
-							image := service.Get("image").ToString()
-							if image != "" {
-								images = append(images, image)
-							}
-						}
-					}
-				}
+	for _, id := range slices.Sorted(maps.Keys(body.Data)) {
+		app := body.Data[id]
+
+		images := []string{}
+		for _, name := range slices.Sorted(maps.Keys(app.Compose.Services)) {
+			if image := app.Compose.Services[name].Image; image != "" {
+				images = append(images, image)
 			}
-
-			storeInfo := app.Get("store_info")
-			if storeInfo.LastError() != nil {
-				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n",
-					id,
-					status,
-					"n/a",
-					strings.Join(images, ","),
-					"(not a CasaOS compose app)",
-				)
-				continue
-			}
-
-			scheme := "http"
-			schemeAny := storeInfo.Get("scheme")
-			if schemeAny.LastError() == nil && schemeAny.ToString() != "" {
-				scheme = schemeAny.ToString()
-			}
-
-			hostname, err := hostname()
-			if err != nil {
-				return err
-			}
-
-			hostnameAny := storeInfo.Get("hostname")
-			if hostnameAny.LastError() == nil && hostnameAny.ToString() != "" {
-				hostname = hostnameAny.ToString()
-			}
-
-			portMap := "unknown"
-			portMapAny := storeInfo.Get("port_map")
-			if portMapAny.LastError() == nil && portMapAny.ToString() != "" {
-				portMap = portMapAny.ToString()
-			}
-
-			index := ""
-			indexAny := storeInfo.Get("index")
-			if indexAny.LastError() == nil && indexAny.ToString() != "" {
-				index = indexAny.ToString()
-			}
-
-			webUI := fmt.Sprintf("%s://%s:%s/%s",
-				scheme,
-				hostname,
-				portMap,
-				strings.TrimLeft(index, "/"),
-			)
-
-			description := map[string]string{
-				DefaultLanguage: "No description available",
-			}
-
-			descriptionAny := storeInfo.Get("description")
-			if descriptionAny.LastError() == nil {
-				for _, key := range descriptionAny.Keys() {
-					description[key] = descriptionAny.Get(key).ToString()
-				}
-			}
-
-			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n",
-				id,
-				status,
-				webUI,
-				strings.Join(images, ","),
-				trim(
-					lo.If(
-						description[DefaultLanguage] != "", description[DefaultLanguage],
-					).Else(
-						lo.Values(description)[0],
-					),
-					78,
-				),
-			)
 		}
 
-		return nil
-	},
+		storeInfo := app.StoreInfo
+		if storeInfo == nil {
+			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n",
+				id,
+				app.Status,
+				"n/a",
+				strings.Join(images, ","),
+				"(not a CasaOS compose app)",
+			)
+			continue
+		}
+
+		scheme := "http"
+		if storeInfo.Scheme != "" {
+			scheme = storeInfo.Scheme
+		}
+
+		host, err := hostname()
+		if err != nil {
+			return err
+		}
+		if storeInfo.Hostname != "" {
+			host = storeInfo.Hostname
+		}
+
+		portMap := "unknown"
+		if storeInfo.PortMap != "" {
+			portMap = storeInfo.PortMap
+		}
+
+		webUI := fmt.Sprintf("%s://%s:%s/%s",
+			scheme,
+			host,
+			portMap,
+			strings.TrimLeft(storeInfo.Index, "/"),
+		)
+
+		description := map[string]string{
+			DefaultLanguage: "No description available",
+		}
+		maps.Copy(description, storeInfo.Description)
+
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n",
+			id,
+			app.Status,
+			webUI,
+			strings.Join(images, ","),
+			trim(
+				lo.If(
+					description[DefaultLanguage] != "", description[DefaultLanguage],
+				).Else(
+					lo.Values(description)[0],
+				),
+				78,
+			),
+		)
+	}
+
+	return nil
 }
 
 func init() {

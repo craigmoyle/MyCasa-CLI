@@ -1,8 +1,8 @@
-//go:generate bash -c "mkdir -p codegen/app_management && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.16.3 -generate types,client -package app_management specs/app_management.yaml > codegen/app_management/api.go"
-//go:generate bash -c "mkdir -p codegen/casaos && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.16.3 -generate types,client -package casaos specs/casaos.yaml > codegen/casaos/api.go"
-//go:generate bash -c "mkdir -p codegen/local_storage && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.16.3 -generate types,client -package local_storage specs/local_storage.yaml > codegen/local_storage/api.go"
-//go:generate bash -c "mkdir -p codegen/message_bus && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.16.3 -generate types,client -package message_bus specs/message_bus.yaml > codegen/message_bus/api.go"
-//go:generate bash -c "mkdir -p codegen/user_service && go run github.com/deepmap/oapi-codegen/cmd/oapi-codegen@v1.16.3 -generate types,client -package user_service specs/user_service.yaml > codegen/user_service/api.go"
+//go:generate bash -c "mkdir -p codegen/app_management && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,client -package app_management specs/app_management.yaml > codegen/app_management/api.go"
+//go:generate bash -c "mkdir -p codegen/casaos && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,client -package casaos specs/casaos.yaml > codegen/casaos/api.go"
+//go:generate bash -c "mkdir -p codegen/local_storage && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,client -package local_storage specs/local_storage.yaml > codegen/local_storage/api.go"
+//go:generate bash -c "mkdir -p codegen/message_bus && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,client -package message_bus specs/message_bus.yaml > codegen/message_bus/api.go"
+//go:generate bash -c "mkdir -p codegen/user_service && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0 -generate types,client -package user_service specs/user_service.yaml > codegen/user_service/api.go"
 
 /*
 Copyright © 2022 IceWhaleTech
