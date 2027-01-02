@@ -19,6 +19,6 @@ committed in `specs/`. Those specs are the ones at the upstream service tags tha
 `specs/app_management.yaml` has two `CLI-LOCAL` edits: `ComposeApp` and `ContainerSummary` no longer map to
 compose-go / docker-compose Go types (this drops docker, moby, distribution and compose from the binary and their
 advisories). `ContainerSummary` is `internal/composeapi`.
-`go generate` runs `oapi-codegen@v1.16.3` through the Go module proxy, so the build needs network access.
+`go generate` runs `oapi-codegen@v2.9.0` through the Go module proxy, so the build needs network access.
 The CLI has no commands for the image update API that MyCasa-AppManagement v1.3.4 added, because its spec is the v0.4.10-alpha2 one.
 When bumping a service, refresh its spec in `specs/`.

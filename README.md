@@ -13,6 +13,7 @@ v0.4.20, based on upstream tag `v0.4.4-3-alpha1`. Release: [v0.4.20](https://git
 ## What MyCasa changed
 
 - Dependencies raised, Go 1.26 (needed by `golang.org/x/net` v0.65.0). No advisory counts are recorded for this component.
+- `casaos-cli message-bus subscribe stream` replaces `subscribe socketio`: Socket.IO is gone. It needs MyCasa-MessageBus with `/v2/message_bus/stream`.
 - The generated API clients come from OpenAPI specs pinned in `specs/` at the service tags MyCasa targets, not from upstream `main`. The compose and docker types were dropped from the AppManagement spec, which removes docker, moby, distribution and compose from the binary. See [release/README.md](release/README.md).
 - Reproducible build, release workflow, Dependabot, actions on Node 24.
 
